@@ -1,7 +1,8 @@
 # Install to /etc/systemd/system/deez-win.service
 #
 # Matches the house pattern on `dice`: a static Go binary under /opt/<app>,
-# run as www-data, restarted on failure, fronted by nginx on localhost.
+# run as its own user, restarted on failure, fronted by nginx on localhost.
+# Only state/ is its own; program, env and video/ belong to root.
 
 [Unit]
 Description=deez.win — entity-graph quiz
@@ -9,20 +10,22 @@ After=network.target
 
 [Service]
 Type=simple
-User=www-data
-Group=www-data
+User=deez-win
+Group=deez-win
+UMask=0077
+Environment=DEEZ_STATE_DIR=/opt/deez-win/state
 WorkingDirectory=/opt/deez-win
-ExecStart=/opt/deez-win/deezwin -addr 127.0.0.1:8087 -origin https://deez.win -d3bit https://api.d3bit.com -leaderboard /opt/deez-win/leaderboard.json
+ExecStart=/opt/deez-win/deezwin -addr 127.0.0.1:8087 -origin https://deez.win -d3bit https://api.d3bit.com
 EnvironmentFile=-/opt/deez-win/env
 Restart=always
 RestartSec=5
 
-# The binary needs no privileges beyond its own directory.
+# The binary needs no privileges beyond its scores.
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/opt/deez-win
+ReadWritePaths=/opt/deez-win/state
 
 [Install]
 WantedBy=multi-user.target

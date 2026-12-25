@@ -12,7 +12,7 @@ automated.
 
 | Piece | Where |
 |---|---|
-| `deez-win.service` | `/etc/systemd/system/` — runs as `www-data` on `127.0.0.1:8087` |
+| `deez-win.service` | `/etc/systemd/system/` — runs as `deez-win` on `127.0.0.1:8087` |
 | `deez.win.nginx.conf` | `/etc/nginx/sites-available/deez.win` → symlink into `sites-enabled` |
 | `deez-win-deploy` | `/usr/local/bin/` — swap, restart, roll back on failure |
 | `deez-win-ssh-guard` | `/usr/local/bin/` — forced command for the CI key |
@@ -44,7 +44,8 @@ later**. Do not remove it.
 
 ```bash
 # 1. app directory
-mkdir -p /opt/deez-win && chown www-data:www-data /opt/deez-win
+useradd --system --user-group --no-create-home --shell /usr/sbin/nologin deez-win
+mkdir -p /opt/deez-win/video && install -d -o deez-win -g deez-win -m 700 /opt/deez-win/state
 
 # 2. scripts
 install -m 755 deez-win-deploy /usr/local/bin/deez-win-deploy
@@ -109,7 +110,7 @@ The service reads `/opt/deez-win/env` (optional, `EnvironmentFile=-`):
 CALA_API_KEY=...
 ```
 
-Without it the game runs on offline fixtures. `chmod 600`, owned by `www-data`.
+Without it the game runs on offline fixtures. `chmod 600`, owned by root (systemd reads it).
 It is deliberately not in git.
 
 ## DNS
